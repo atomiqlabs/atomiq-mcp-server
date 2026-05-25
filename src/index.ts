@@ -171,6 +171,93 @@ for (const [name, endpoint] of Object.entries(api.endpoints)) {
     });
 }
 
+// ── Documentation resource ─────────────────────────────────────────
+
+const SWAP_GUIDE = `# Atomiq Swap Guide
+
+## Action Handling Reference
+
+When polling getSwapStatus, the currentAction field tells you what the user needs to do next.
+
+### SignPSBT
+The API has built a Bitcoin PSBT (Partially Signed Bitcoin Transaction) for the user's deposit.
+- action.txs contains PSBT objects with psbtHex/psbtBase64, signInputs array, and feeRate
+- Ask the user to sign the inputs listed in signInputs with their Bitcoin wallet
+- Submit the signed PSBT(s) as hex or base64 strings via submitTransaction
+- Order of signedTxs must match order of action.txs
+
+### SignSmartChainTransaction
+The API has pre-built smart chain transactions that need the user's wallet signature.
+- action.chain indicates which chain: SOLANA, STARKNET, or an EVM chain
+- action.txs contains serialized unsigned transactions (format varies by chain):
+  - Solana: JSON envelope {tx (hex), signers (hex[]), lastValidBlockheight} — use partialSign()
+  - Starknet: JSON envelope {type (INVOKE|DEPLOY_ACCOUNT), tx, details} — coerce resourceBounds to BigInt before signing
+  - EVM (Botanix/Citrea/Alpen/Goat): hex-encoded unsigned transaction, ready to sign
+- Submit signed transactions via submitTransaction
+- Note: submitTransaction may take longer for smart chain txs as it waits for confirmation
+
+### SendToAddress
+The user needs to pay to a Bitcoin address or Lightning invoice from an external wallet.
+- action.txs contains objects with address, amount, hyperlink (for QR/deeplink), and name
+- Show the address and amount to the user
+- The hyperlink field can be used for QR codes or clickable deeplinks
+- Keep polling getSwapStatus — the server detects payment automatically
+- No need to call submitTransaction
+
+### Wait
+Nothing actionable — the API is waiting for confirmations, counterparty action, or a timer.
+- Wait action.pollTimeSeconds before polling again
+- action.expectedTimeSeconds provides an ETA for UI rendering
+- action.name and action.description provide human-readable status
+
+## Terminal States
+
+A swap is finished when isFinished === true. Check these mutually exclusive flags:
+- isSuccess: swap completed, user received destination tokens
+- isFailed: swap failed after funds committed — typically results in refund
+- isExpired: quote expired before user paid, no on-chain state created
+
+## Swap Steps (UX hints)
+
+Every swap has a steps array for rendering progress:
+- Setup: destination-side escrow creation (status: awaiting, completed, expired)
+- Payment: user's source-side payment (status: inactive, awaiting, received, confirmed, expired)
+- Settlement: destination-side payout (status: inactive, waiting_lp, awaiting_automatic, settled, expired)
+- Refund: source-side refund after failure (status: inactive, awaiting, refunded)
+
+## Common Types
+
+### ApiAmount
+All amounts are returned as ApiAmount objects:
+{ amount: "0.0015", rawAmount: "150000", decimals: 8, symbol: "BTC", chain: "BITCOIN" }
+- amount: human-readable decimal string
+- rawAmount: base units string (sats, wei, etc.)
+- decimals: number of decimal places
+- symbol: token ticker
+- chain: chain identifier
+
+### ApiToken
+Token information returned by getSupportedTokens and getSwapCounterTokens:
+{ id: "STARKNET-STRK", chainId: "STARKNET", ticker: "STRK", name: "Starknet Token", decimals: 18, address: "0x0471..." }
+- id: canonical identifier used throughout the API (format: <chainId>-<ticker>)
+
+## Lightning-specific Notes
+
+- For Lightning → Smart chain swaps, generate a random 32-byte secret, hash with SHA-256 to get paymentHash, pass paymentHash to createSwap
+- When getSwapStatus returns requiresSecretReveal: true, pass the secret parameter in subsequent getSwapStatus calls
+- Lightning swaps can also be settled via LNURL-withdraw using the settleWithLnurl endpoint
+
+Full documentation: https://docs.atomiq.exchange/rest-api-guide
+`;
+
+(server as any).resource("swap-guide", "atomiq://docs/swap-guide", async () => ({
+    contents: [{
+        uri: "atomiq://docs/swap-guide",
+        mimeType: "text/plain",
+        text: SWAP_GUIDE
+    }]
+}));
+
 // ── Background timers ──────────────────────────────────────────────
 
 function scheduleSyncTimer() {
