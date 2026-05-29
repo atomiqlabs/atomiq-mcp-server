@@ -191,14 +191,14 @@ The API has pre-built smart chain transactions that need the user's wallet signa
 - action.chain indicates which chain: SOLANA, STARKNET, or an EVM chain
 - action.txs contains serialized unsigned transactions (format varies by chain):
   - Solana: JSON envelope {tx (hex), signers (hex[]), lastValidBlockheight} — use partialSign()
-  - Starknet: JSON envelope {type (INVOKE|DEPLOY_ACCOUNT), tx, details} — coerce resourceBounds to BigInt before signing
+  - Starknet: JSON envelope {type (INVOKE|DEPLOY_ACCOUNT), tx, details, signed, txId} — coerce resourceBounds to BigInt before signing
   - EVM (Botanix/Citrea/Alpen/Goat): hex-encoded unsigned transaction, ready to sign
 - Submit signed transactions via submitTransaction
 - Note: submitTransaction may take longer for smart chain txs as it waits for confirmation
 
 ### SendToAddress
 The user needs to pay to a Bitcoin address or Lightning invoice from an external wallet.
-- action.txs contains objects with address, amount, hyperlink (for QR/deeplink), and name
+- action.txs contains objects with type (BITCOIN_ADDRESS or BOLT11_PAYMENT_REQUEST), address, amount (ApiAmount), and hyperlink (for QR/deeplink); the human-readable name and description are on the action object itself
 - Show the address and amount to the user
 - The hyperlink field can be used for QR codes or clickable deeplinks
 - Keep polling getSwapStatus — the server detects payment automatically
@@ -220,9 +220,9 @@ A swap is finished when isFinished === true. Check these mutually exclusive flag
 ## Swap Steps (UX hints)
 
 Every swap has a steps array for rendering progress:
-- Setup: destination-side escrow creation (status: awaiting, completed, expired)
-- Payment: user's source-side payment (status: inactive, awaiting, received, confirmed, expired)
-- Settlement: destination-side payout (status: inactive, waiting_lp, awaiting_automatic, settled, expired)
+- Setup: destination-side escrow creation (status: awaiting, completed, soft_expired, expired)
+- Payment: user's source-side payment (status: inactive, awaiting, received, confirmed, soft_expired, expired)
+- Settlement: destination-side payout (status: inactive, waiting_lp, awaiting_automatic, awaiting_manual, soft_settled, soft_expired, settled, expired)
 - Refund: source-side refund after failure (status: inactive, awaiting, refunded)
 
 ## Common Types
