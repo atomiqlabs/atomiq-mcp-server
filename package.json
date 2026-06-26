@@ -12,16 +12,16 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.29.0",
-    "@atomiqlabs/sdk": "github:atomiqlabs/atomiq-sdk#api",
-    "@atomiqlabs/storage-sqlite": "^5.0.2",
-    "@atomiqlabs/chain-starknet": "^8.4.0",
-    "@atomiqlabs/chain-solana": "^13.4.1",
     "@atomiqlabs/chain-evm": "^2.4.0",
-    "@solana/web3.js": "^1.98.4",
-    "starknet": "^9.4.2",
-    "ethers": "^6.16.0",
+    "@atomiqlabs/chain-solana": "^13.5.13",
+    "@atomiqlabs/chain-starknet": "^8.4.0",
+    "@atomiqlabs/sdk": "^8.9.1",
+    "@atomiqlabs/storage-sqlite": "^5.0.2",
+    "@modelcontextprotocol/sdk": "^1.29.0",
     "@scure/btc-signer": "1.7",
+    "@solana/web3.js": "^1.98.4",
+    "ethers": "^6.16.0",
+    "starknet": "^9.4.2",
     "zod": "^3.25.0"
   },
   "files": [
