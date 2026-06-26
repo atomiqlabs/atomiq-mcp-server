@@ -1,12 +1,6 @@
-# How the Atomiq MCP Server Works — a code walkthrough
+# How the Atomiq MCP Server Works
 
-**Subject:** `src/index.ts` · **MCP SDK:** `@modelcontextprotocol/sdk@1.29.0` · **Generated:** 2026-06-15
-
-This is a line-of-sight explanation of the single source file. It explains the two `@modelcontextprotocol/sdk` imports, the overall shape of the code, the difference between `SERVER_INSTRUCTIONS` and `SWAP_GUIDE`, and the exact mechanics of `new McpServer(...)`, `registerTool(...)`, `server.resource(...)`, and `server.connect(...)`. Everything below is grounded in the installed SDK's type declarations, not from memory.
-
----
-
-## 1. What is MCP, in one paragraph
+## 1. What is MCP
 
 MCP (Model Context Protocol) is a client/server protocol that lets an AI host (Claude Desktop, Claude Code, etc.) call external capabilities — **tools** (functions the model can invoke), **resources** (documents the model can read), and **prompts** (templated messages). Messages are **JSON-RPC 2.0**. The host runs an MCP *client*; each capability provider is an MCP *server*. Our file is a server. It speaks JSON-RPC over a **transport**, and here that transport is stdio (stdin/stdout).
 
@@ -269,9 +263,3 @@ sequenceDiagram
 
 `McpServer` over a stdio transport speaks JSON-RPC to the host. **`SERVER_INSTRUCTIONS`** is shipped automatically in the `initialize` handshake (always-on orientation). **Tools** are generated from `api.endpoints` and answer `tools/call` by forwarding to the SDK. **`SWAP_GUIDE`** sits behind a resource URI and is fetched only on demand (pull reference). The SDK does the actual swapping; the MCP layer is a thin, self-describing adapter that exposes it to an agent.
 
----
-
-## Appendix — sources
-
-- `src/index.ts` (this repo)
-- `@modelcontextprotocol/sdk@1.29.0` type declarations: `dist/esm/server/mcp.d.ts` (`McpServer`, `registerTool`, `resource`/`registerResource`, `connect`), `dist/esm/server/stdio.d.ts` (`StdioServerTransport`), `dist/esm/server/index.d.ts` (`Server`, `ServerOptions.instructions`), and the built `server/index.js` (instructions spliced into the `initialize` result)
